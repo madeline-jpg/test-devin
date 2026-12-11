@@ -1919,11 +1919,21 @@
         });
       });
 
-      inspCopy.addEventListener("click", () => {
+      let copyResetTimer = null;
+      inspCopy.addEventListener("click", async () => {
         const text = NODES[selectedNodeId].syntax;
-        if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
-        inspCopy.textContent = "Copied";
-        setTimeout(() => { inspCopy.textContent = "Copy"; }, 1200);
+        clearTimeout(copyResetTimer);
+        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+          inspCopy.textContent = "Unavailable";
+        } else {
+          try {
+            await navigator.clipboard.writeText(text);
+            inspCopy.textContent = "Copied";
+          } catch (_) {
+            inspCopy.textContent = "Copy failed";
+          }
+        }
+        copyResetTimer = setTimeout(() => { inspCopy.textContent = "Copy"; }, 1400);
       });
 
       renderInspector();
