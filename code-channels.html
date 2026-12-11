@@ -1800,9 +1800,28 @@
         document.getElementById("tabSession").hidden = target !== "session";
       }
 
-      document.querySelectorAll("[data-tab]").forEach((tab) => {
+      function enableTabKeyboard(tabNodes, onActivate) {
+        const tabs = Array.from(tabNodes);
+        tabs.forEach((tab, idx) => {
+          tab.addEventListener("keydown", (e) => {
+            let nextIdx = null;
+            if (e.key === "ArrowRight" || e.key === "ArrowDown") nextIdx = (idx + 1) % tabs.length;
+            else if (e.key === "ArrowLeft" || e.key === "ArrowUp") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+            else if (e.key === "Home") nextIdx = 0;
+            else if (e.key === "End") nextIdx = tabs.length - 1;
+            if (nextIdx === null) return;
+            e.preventDefault();
+            tabs[nextIdx].focus();
+            onActivate(tabs[nextIdx]);
+          });
+        });
+      }
+
+      const channelTabs = document.querySelectorAll("[data-tab]");
+      channelTabs.forEach((tab) => {
         tab.addEventListener("click", () => selectChannelTab(tab.dataset.tab));
       });
+      enableTabKeyboard(channelTabs, (tab) => selectChannelTab(tab.dataset.tab));
 
       document.querySelectorAll("[data-preset]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1912,11 +1931,16 @@
         });
       }
 
-      document.querySelectorAll("[data-node]").forEach((btn) => {
+      const archNodes = document.querySelectorAll("[data-node]");
+      archNodes.forEach((btn) => {
         btn.addEventListener("click", () => {
           selectedNodeId = btn.dataset.node;
           renderInspector();
         });
+      });
+      enableTabKeyboard(archNodes, (btn) => {
+        selectedNodeId = btn.dataset.node;
+        renderInspector();
       });
 
       let copyResetTimer = null;
