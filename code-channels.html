@@ -1778,10 +1778,12 @@
         }).join("");
 
         const wlBtn = document.getElementById("worklogBtn");
-        if (wlBtn) {
+        const wlPanel = document.getElementById("worklogPanel");
+        if (wlBtn && wlPanel) {
           wlBtn.addEventListener("click", () => {
             worklogOpen = !worklogOpen;
-            renderSimulator();
+            wlBtn.setAttribute("aria-expanded", String(worklogOpen));
+            wlPanel.hidden = !worklogOpen;
           });
         }
       }
