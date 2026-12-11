@@ -1802,13 +1802,14 @@
         document.getElementById("tabSession").hidden = target !== "session";
       }
 
-      function enableTabKeyboard(tabNodes, onActivate) {
+      function enableTabKeyboard(tabNodes, onActivate, orientation = "horizontal") {
         const tabs = Array.from(tabNodes);
+        const allowVertical = orientation === "both" || orientation === "vertical";
         tabs.forEach((tab, idx) => {
           tab.addEventListener("keydown", (e) => {
             let nextIdx = null;
-            if (e.key === "ArrowRight" || e.key === "ArrowDown") nextIdx = (idx + 1) % tabs.length;
-            else if (e.key === "ArrowLeft" || e.key === "ArrowUp") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+            if (e.key === "ArrowRight" || (allowVertical && e.key === "ArrowDown")) nextIdx = (idx + 1) % tabs.length;
+            else if (e.key === "ArrowLeft" || (allowVertical && e.key === "ArrowUp")) nextIdx = (idx - 1 + tabs.length) % tabs.length;
             else if (e.key === "Home") nextIdx = 0;
             else if (e.key === "End") nextIdx = tabs.length - 1;
             if (nextIdx === null) return;
@@ -1823,7 +1824,7 @@
       channelTabs.forEach((tab) => {
         tab.addEventListener("click", () => selectChannelTab(tab.dataset.tab));
       });
-      enableTabKeyboard(channelTabs, (tab) => selectChannelTab(tab.dataset.tab));
+      enableTabKeyboard(channelTabs, (tab) => selectChannelTab(tab.dataset.tab), "horizontal");
 
       document.querySelectorAll("[data-preset]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1943,7 +1944,7 @@
       enableTabKeyboard(archNodes, (btn) => {
         selectedNodeId = btn.dataset.node;
         renderInspector();
-      });
+      }, "both");
 
       let copyResetTimer = null;
       inspCopy.addEventListener("click", async () => {
