@@ -1818,10 +1818,11 @@
 
         let role = "user";
         let note = "Routed straight to this Devin session — no @Devin mention needed.";
+        const strippedCode = val.replace(/```[\s\S]*?```|`[^`]*`/g, " ");
         if (/^\(aside\)|^!aside\b/i.test(val)) {
           role = "aside";
           note = "Ignored by Devin — stays visible for teammates in the channel.";
-        } else if (/(?:^|\s)!new(?:\s|$)/i.test(val)) {
+        } else if (/(?:^|\s)!new(?:\s|$)/i.test(strippedCode)) {
           role = "sibling";
           note = "Spawns a separate sibling code channel for the new session.";
         }
