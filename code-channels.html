@@ -1793,14 +1793,15 @@
         });
       });
 
+      function selectChannelTab(target) {
+        document.querySelectorAll("[data-tab]").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === target)));
+        document.getElementById("tabMessages").hidden = target !== "messages";
+        document.getElementById("tabPr").hidden = target !== "pr";
+        document.getElementById("tabSession").hidden = target !== "session";
+      }
+
       document.querySelectorAll("[data-tab]").forEach((tab) => {
-        tab.addEventListener("click", () => {
-          const target = tab.dataset.tab;
-          document.querySelectorAll("[data-tab]").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === target)));
-          document.getElementById("tabMessages").hidden = target !== "messages";
-          document.getElementById("tabPr").hidden = target !== "pr";
-          document.getElementById("tabSession").hidden = target !== "session";
-        });
+        tab.addEventListener("click", () => selectChannelTab(tab.dataset.tab));
       });
 
       document.querySelectorAll("[data-preset]").forEach((btn) => {
@@ -1838,6 +1839,8 @@
         messages = [...BASE_MESSAGES];
         currentStatus = "working";
         worklogOpen = true;
+        document.getElementById("composerInput").value = "";
+        selectChannelTab("messages");
         renderSimulator();
       });
 
