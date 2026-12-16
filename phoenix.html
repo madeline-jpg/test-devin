@@ -1824,38 +1824,35 @@
         renderPinnedDock();
       }
 
+      const pinnedCardEls = new Map();
+
       function renderPinnedDock() {
         const grid = document.getElementById("pinned-grid");
-        const now = getActiveDate();
         grid.innerHTML = "";
+        pinnedCardEls.clear();
 
         for (const z of pinnedZones) {
-          const info = getZoneInfo(now, z.tz ? { tz: z.tz } : { fixedOffsetMin: z.fixedOffsetMin });
           const card = document.createElement("div");
           card.className = `zone-card${z.isLocal ? " local-card" : ""}`;
-
-          const barColor = info.isDay
-            ? "linear-gradient(90deg, #f59e0b, #fbbf24)"
-            : "linear-gradient(90deg, #4f46e5, #38bdf8)";
 
           card.innerHTML = `
             <div class="card-top">
               <div>
                 <div class="card-city">
-                  <span class="status-dot ${info.isDay ? "day" : "night"}"></span>
+                  <span class="status-dot"></span>
                   <span>${z.title}${z.isLocal ? " (You)" : ""}</span>
                 </div>
-                <div class="card-tz">${info.abbr === info.utcStr ? info.utcStr : info.abbr + " · " + info.utcStr}</div>
+                <div class="card-tz"></div>
               </div>
-              ${z.isLocal ? "" : `<button class="unpin-btn" title="Unpin" aria-label="Unpin ${z.title}">&times;</button>`}
+              ${z.isLocal ? "" : `<button class="unpin-btn" type="button" title="Unpin" aria-label="Unpin ${z.title}">&times;</button>`}
             </div>
-            <div class="card-time">${info.timeStr}</div>
+            <div class="card-time"></div>
             <div class="card-bottom">
-              <span>${info.dateStr}${info.dayDiff ? ` (${info.dayDiff})` : ""}</span>
-              <span>${info.diffStr === "Same as your local time" ? "Local time" : info.diffStr.replace(/ (of )?you$/, "")}</span>
+              <span class="card-date"></span>
+              <span class="card-diff"></span>
             </div>
             <div class="day-bar">
-              <div class="day-bar-fill" style="width:${info.dayProgress.toFixed(1)}%;background:${barColor}"></div>
+              <div class="day-bar-fill"></div>
             </div>
           `;
 
@@ -1864,6 +1861,35 @@
             unpinBtn.addEventListener("click", () => unpinZone(z.id));
           }
           grid.appendChild(card);
+
+          pinnedCardEls.set(z.id, {
+            zone: z,
+            dot: card.querySelector(".status-dot"),
+            tzEl: card.querySelector(".card-tz"),
+            timeEl: card.querySelector(".card-time"),
+            dateEl: card.querySelector(".card-date"),
+            diffEl: card.querySelector(".card-diff"),
+            barFill: card.querySelector(".day-bar-fill")
+          });
+        }
+        updatePinnedDock(getActiveDate());
+      }
+
+      function updatePinnedDock(now) {
+        for (const entry of pinnedCardEls.values()) {
+          const z = entry.zone;
+          const info = getZoneInfo(now, z.tz ? { tz: z.tz } : { fixedOffsetMin: z.fixedOffsetMin });
+          const barColor = info.isDay
+            ? "linear-gradient(90deg, #f59e0b, #fbbf24)"
+            : "linear-gradient(90deg, #4f46e5, #38bdf8)";
+
+          entry.dot.className = `status-dot ${info.isDay ? "day" : "night"}`;
+          entry.tzEl.textContent = info.abbr === info.utcStr ? info.utcStr : `${info.abbr} · ${info.utcStr}`;
+          entry.timeEl.textContent = info.timeStr;
+          entry.dateEl.textContent = `${info.dateStr}${info.dayDiff ? ` (${info.dayDiff})` : ""}`;
+          entry.diffEl.textContent = info.diffStr === "Same as your local time" ? "Local time" : info.diffStr.replace(/ (of )?you$/, "");
+          entry.barFill.style.width = `${info.dayProgress.toFixed(1)}%`;
+          entry.barFill.style.background = barColor;
         }
       }
 
@@ -1887,7 +1913,7 @@
 
         updateSolarTerminator(now);
         updateCityMarkers(now);
-        renderPinnedDock();
+        updatePinnedDock(now);
         if (activeHover) renderTooltipContent();
       }
 
@@ -1949,6 +1975,7 @@
       });
 
       // Initial render & 1s interval
+      renderPinnedDock();
       tick();
       setInterval(tick, 1000);
       document.addEventListener("visibilitychange", () => {
