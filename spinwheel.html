@@ -1320,13 +1320,20 @@
       });
 
       shuffleBtn.addEventListener('click', () => {
-        if (spinning || numbers.length < 2) return;
-        for (let i = numbers.length - 1; i > 0; i--) {
-          const j = secureRandomInt(i + 1);
-          [numbers[i], numbers[j]] = [numbers[j], numbers[i]];
+        if (spinning) return;
+        if (pendingRemoveNumber !== null && removeAfterPick.checked) {
+          const idx = numbers.indexOf(pendingRemoveNumber);
+          if (idx !== -1) numbers.splice(idx, 1);
+          pendingRemoveNumber = null;
         }
         winningIndex = null;
-        pendingRemoveNumber = null;
+        if (numbers.length >= 2) {
+          for (let i = numbers.length - 1; i > 0; i--) {
+            const j = secureRandomInt(i + 1);
+            [numbers[i], numbers[j]] = [numbers[j], numbers[i]];
+          }
+        }
+        updateStatus();
         drawWheel();
       });
 
