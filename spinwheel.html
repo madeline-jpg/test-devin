@@ -978,7 +978,8 @@
 
       function buildRange(minVal, maxVal) {
         const list = [];
-        for (let n = minVal; n <= maxVal; n++) list.push(n);
+        const count = maxVal - minVal + 1;
+        for (let i = 0; i < count; i++) list.push(minVal + i);
         return list;
       }
 
@@ -1010,12 +1011,19 @@
         shuffleBtn.disabled = spinning || n < 2;
       }
 
+      function parseWholeNumber(raw) {
+        const trimmed = raw.trim();
+        if (trimmed === '') return NaN;
+        const val = Number(trimmed);
+        return Number.isSafeInteger(val) ? val : NaN;
+      }
+
       function applyRangeFromInputs() {
-        const minV = parseInt(minInput.value, 10);
-        const maxV = parseInt(maxInput.value, 10);
+        const minV = parseWholeNumber(minInput.value);
+        const maxV = parseWholeNumber(maxInput.value);
 
         if (Number.isNaN(minV) || Number.isNaN(maxV)) {
-          showError('Enter valid whole numbers for Min and Max.');
+          showError('Enter valid whole numbers within safe integer range.');
           return false;
         }
         if (maxV <= minV) {
