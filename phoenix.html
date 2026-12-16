@@ -1632,6 +1632,7 @@
           return { tz: "America/St_Johns" };
         }
         if (countryName === "Russia") {
+          if (lon < -160) return { tz: "Asia/Kamchatka" };
           if (lon < 24) return { tz: "Europe/Kaliningrad" };
           if (lon < 47) return { tz: "Europe/Moscow" };
           if (lon < 55) return { tz: "Europe/Samara" };
