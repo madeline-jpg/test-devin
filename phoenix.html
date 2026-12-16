@@ -1681,6 +1681,10 @@
         if (left + tw + pad > window.innerWidth) {
           left = clientX - tw - 18;
         }
+        if (left < pad) left = pad;
+        if (left + tw + pad > window.innerWidth) {
+          left = Math.max(pad, window.innerWidth - tw - pad);
+        }
         if (top < pad) top = pad;
         if (top + th + pad > window.innerHeight) {
           top = window.innerHeight - th - pad;
