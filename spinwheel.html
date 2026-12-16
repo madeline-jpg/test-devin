@@ -904,6 +904,7 @@
       let numbers = [];
       let rotation = 0;
       let spinning = false;
+      let rangeValid = true;
       let winningIndex = null;
       let history = [];
       let pendingRemoveNumber = null;
@@ -1000,12 +1001,14 @@
       function updateStatus() {
         const n = numbers.length;
         countBadge.textContent = `${n} ${n === 1 ? 'slice' : 'slices'}`;
-        if (!spinning && winningIndex === null) {
+        if (!spinning && !rangeValid) {
+          resultSub.textContent = 'Fix number range to spin';
+        } else if (!spinning && winningIndex === null) {
           resultSub.textContent = n > 0
             ? `Ready — ${n} ${n === 1 ? 'number' : 'numbers'} on wheel`
             : 'All numbers picked — reset to spin again';
         }
-        const canSpin = !spinning && n >= 1;
+        const canSpin = !spinning && rangeValid && n >= 1;
         spinBtn.disabled = !canSpin;
         hubSpin.disabled = !canSpin;
         shuffleBtn.disabled = spinning || n < 2;
@@ -1030,19 +1033,26 @@
         const maxV = parseWholeNumber(maxInput.value);
 
         if (Number.isNaN(minV) || Number.isNaN(maxV)) {
+          rangeValid = false;
           showError('Enter valid whole numbers within safe integer range.');
+          updateStatus();
           return false;
         }
         if (maxV <= minV) {
+          rangeValid = false;
           showError('Max must be greater than Min.');
+          updateStatus();
           return false;
         }
         const count = maxV - minV + 1;
         if (count > MAX_SLICES) {
+          rangeValid = false;
           showError(`Maximum ${MAX_SLICES} numbers on the wheel (currently ${count}).`);
+          updateStatus();
           return false;
         }
 
+        rangeValid = true;
         showError('');
         numbers = buildRange(minV, maxV);
         winningIndex = null;
@@ -1204,7 +1214,7 @@
       }
 
       function spin() {
-        if (spinning) return;
+        if (spinning || !rangeValid) return;
 
         // If previous pick is queued for removal, remove it right before the next spin
         if (pendingRemoveNumber !== null && removeAfterPick.checked) {
