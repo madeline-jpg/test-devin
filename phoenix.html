@@ -1508,10 +1508,12 @@
 
         g.addEventListener("blur", () => {
           g.classList.remove("active");
-          tooltipEl.classList.remove("visible");
-          activeHover = null;
-          highlightBand(null);
-          hoverSummaryEl.textContent = "Hover anywhere on the map to inspect local time across time zones";
+          if (activeHover && activeHover.id === city.tz) {
+            tooltipEl.classList.remove("visible");
+            activeHover = null;
+            highlightBand(null);
+            hoverSummaryEl.textContent = "Hover anywhere on the map to inspect local time across time zones";
+          }
         });
 
         g.addEventListener("click", (e) => {
