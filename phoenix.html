@@ -1419,19 +1419,17 @@
           bandsLayer.appendChild(line);
         }
 
-        const cx = (x1 + x2) / 2;
+        const cx = off === -12 ? 12 : (off === 12 ? W - 12 : (x1 + x2) / 2);
         const lblText = off === 0 ? "UTC" : (off > 0 ? `+${off}` : `${off}`);
-        if (off > -12 && off < 12) {
-          const lbl = createSvg("text", {
-            x: cx.toFixed(1),
-            y: H - 10,
-            class: "tz-label",
-            "data-offset": off
-          });
-          lbl.textContent = lblText;
-          labelsLayer.appendChild(lbl);
-          labelElements.set(off, lbl);
-        }
+        const lbl = createSvg("text", {
+          x: cx.toFixed(1),
+          y: H - 10,
+          class: "tz-label",
+          "data-offset": off
+        });
+        lbl.textContent = lblText;
+        labelsLayer.appendChild(lbl);
+        labelElements.set(off, lbl);
       }
 
       // Latitude guide lines (Equator, Tropics, Arctic Circle)
@@ -1571,43 +1569,66 @@
         renderTooltipContent();
       }
 
-      function resolveCountryBandTz(countryName, bandOff) {
+      function resolveCountryBandTz(countryName, lon, lat, bandOff) {
+        if (countryName === "France") {
+          if (lon < -20) return { tz: "America/Cayenne" };
+          if (lon > 150) return { tz: "Pacific/Noumea" };
+          if (lon > 40 && lat < 0) return { tz: "Indian/Reunion" };
+          return { tz: "Europe/Paris" };
+        }
         if (COUNTRY_TZ[countryName]) {
           return { tz: COUNTRY_TZ[countryName] };
         }
-        // Multi-timezone countries: pick accurate IANA zone for US / Canada / Australia / Brazil / Russia
+        // Multi-timezone countries: resolve by geographic coordinates
         if (countryName === "United States of America") {
-          if (bandOff <= -10) return { tz: "Pacific/Honolulu" };
-          if (bandOff === -9) return { tz: "America/Anchorage" };
-          if (bandOff === -8) return { tz: "America/Los_Angeles" };
-          if (bandOff === -7) return { tz: "America/Denver" };
-          if (bandOff === -6) return { tz: "America/Chicago" };
+          if (lon < -145 && lat < 30) return { tz: "Pacific/Honolulu" };
+          if (lon < -130 && lat >= 50) return { tz: "America/Anchorage" };
+          if (lon < -114.5) return { tz: "America/Los_Angeles" };
+          if (lon <= -109 && lat >= 31.3 && lat <= 37) return { tz: "America/Phoenix" };
+          if (lon < -102) return { tz: "America/Denver" };
+          if (lon < -85.5) return { tz: "America/Chicago" };
           return { tz: "America/New_York" };
         }
         if (countryName === "Canada") {
-          if (bandOff <= -8) return { tz: "America/Vancouver" };
-          if (bandOff === -7) return { tz: "America/Edmonton" };
-          if (bandOff === -6) return { tz: "America/Winnipeg" };
-          if (bandOff === -5) return { tz: "America/Toronto" };
-          return { tz: "America/Halifax" };
+          if (lon < -114) return { tz: "America/Vancouver" };
+          if (lon < -102) return { tz: "America/Edmonton" };
+          if (lon < -90) return { tz: "America/Winnipeg" };
+          if (lon < -68) return { tz: "America/Toronto" };
+          if (lon < -58) return { tz: "America/Halifax" };
+          return { tz: "America/St_Johns" };
+        }
+        if (countryName === "Russia") {
+          if (lon < 24) return { tz: "Europe/Kaliningrad" };
+          if (lon < 47) return { tz: "Europe/Moscow" };
+          if (lon < 55) return { tz: "Europe/Samara" };
+          if (lon < 68) return { tz: "Asia/Yekaterinburg" };
+          if (lon < 80) return { tz: "Asia/Omsk" };
+          if (lon < 98) return { tz: "Asia/Krasnoyarsk" };
+          if (lon < 114) return { tz: "Asia/Irkutsk" };
+          if (lon < 135) return { tz: "Asia/Yakutsk" };
+          if (lon < 148) return { tz: "Asia/Vladivostok" };
+          if (lon < 162) return { tz: "Asia/Magadan" };
+          return { tz: "Asia/Kamchatka" };
         }
         if (countryName === "Australia") {
-          if (bandOff <= 8) return { tz: "Australia/Perth" };
-          if (bandOff === 9) return { tz: "Australia/Adelaide" };
+          if (lon < 129) return { tz: "Australia/Perth" };
+          if (lon < 138 && lat > -26) return { tz: "Australia/Darwin" };
+          if (lon < 141 && lat <= -26) return { tz: "Australia/Adelaide" };
+          if (lon >= 138 && lat > -29) return { tz: "Australia/Brisbane" };
           return { tz: "Australia/Sydney" };
         }
         if (countryName === "Brazil") {
-          if (bandOff <= -4) return { tz: "America/Manaus" };
+          if (lon < -60) return { tz: "America/Manaus" };
           return { tz: "America/Sao_Paulo" };
         }
         if (countryName === "Mexico") {
-          if (bandOff <= -8) return { tz: "America/Tijuana" };
-          if (bandOff === -7) return { tz: "America/Chihuahua" };
+          if (lon < -112) return { tz: "America/Tijuana" };
+          if (lon < -104) return { tz: "America/Chihuahua" };
           return { tz: "America/Mexico_City" };
         }
         if (countryName === "Indonesia") {
-          if (bandOff <= 7) return { tz: "Asia/Jakarta" };
-          if (bandOff === 8) return { tz: "Asia/Makassar" };
+          if (lon < 115) return { tz: "Asia/Jakarta" };
+          if (lon < 127) return { tz: "Asia/Makassar" };
           return { tz: "Asia/Jayapura" };
         }
         return { fixedOffsetMin: bandOff * 60 };
@@ -1686,7 +1707,7 @@
         const pt = svgEl.getBoundingClientRect();
         const svgX = ((e.clientX - pt.left) / pt.width) * W;
         const svgY = ((e.clientY - pt.top) / pt.height) * H;
-        const [lon] = unproject(svgX, svgY);
+        const [lon, lat] = unproject(svgX, svgY);
         const bandOff = Math.max(-12, Math.min(12, Math.round(lon / 15)));
 
         crosshairEl.setAttribute("x1", svgX.toFixed(1));
@@ -1704,7 +1725,7 @@
 
           const countryName = countryEl ? countryEl.getAttribute("data-name") : null;
           if (countryName) {
-            const resolved = resolveCountryBandTz(countryName, bandOff);
+            const resolved = resolveCountryBandTz(countryName, lon, lat, bandOff);
             const resolvedBand = resolved.tz
               ? Math.max(-12, Math.min(12, Math.round(getTzOffsetMinutes(getActiveDate(), resolved.tz) / 60)))
               : bandOff;
