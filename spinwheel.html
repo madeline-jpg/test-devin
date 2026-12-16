@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Liquid Glass Spinwheel — Random Number Picker</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='55%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%23090d1a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)' stroke='%23ffffff' stroke-opacity='0.5' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23ffffff' fill-opacity='0.85'/%3E%3C/svg%3E">
   <style>
     :root {
       color-scheme: dark;
@@ -320,6 +321,10 @@
       opacity: 0.82;
     }
 
+    .center-hub[hidden] {
+      display: none;
+    }
+
     .hint-bar {
       font-size: 0.78rem;
       color: var(--text-muted);
@@ -360,15 +365,17 @@
       border: 1px solid rgba(255, 255, 255, 0.18);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 28px rgba(0, 0, 0, 0.3);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 10px 14px;
     }
 
     .result-meta {
       display: flex;
       flex-direction: column;
       gap: 2px;
+      min-width: 0;
     }
 
     .result-label {
@@ -388,18 +395,22 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      max-width: 100%;
+      margin-left: auto;
     }
 
     .result-value {
       font-size: 2.75rem;
       font-weight: 700;
-      line-height: 1;
+      line-height: 1.05;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.03em;
       background: linear-gradient(180deg, #ffffff 15%, var(--accent) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      min-width: 64px;
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
       text-align: right;
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
     }
@@ -1000,6 +1011,8 @@
 
       function updateStatus() {
         const n = numbers.length;
+        const pendingExhausted = removeAfterPick.checked && pendingRemoveNumber !== null && n <= 1;
+        const effectiveRemaining = pendingExhausted ? 0 : n;
         countBadge.textContent = `${n} ${n === 1 ? 'slice' : 'slices'}`;
         if (!spinning && !rangeValid) {
           resultSub.textContent = 'Fix number range to spin';
@@ -1008,16 +1021,26 @@
             ? `Ready — ${n} ${n === 1 ? 'number' : 'numbers'} on wheel`
             : 'All numbers picked — reset to spin again';
         }
-        const canSpin = !spinning && rangeValid && n >= 1;
+        const canSpin = !spinning && rangeValid && effectiveRemaining >= 1;
         spinBtn.disabled = !canSpin;
         hubSpin.disabled = !canSpin;
-        shuffleBtn.disabled = spinning || n < 2;
+        hubSpin.hidden = n === 0;
+        shuffleBtn.disabled = spinning || effectiveRemaining < 2;
         minInput.disabled = spinning;
         maxInput.disabled = spinning;
         resetBtn.disabled = spinning;
         presets.querySelectorAll('.pill-btn').forEach(btn => {
           btn.disabled = spinning;
         });
+      }
+
+      function setResultDisplay(text) {
+        resultValue.textContent = text;
+        const len = text.length;
+        resultValue.style.fontSize =
+          len <= 4 ? '2.75rem' :
+          len <= 8 ? '1.85rem' :
+          len <= 12 ? '1.35rem' : '1.05rem';
       }
 
       function parseWholeNumber(raw) {
@@ -1215,6 +1238,7 @@
 
       function spin() {
         if (spinning || !rangeValid) return;
+        if (removeAfterPick.checked && pendingRemoveNumber !== null && numbers.length <= 1) return;
 
         // If previous pick is queued for removal, remove it right before the next spin
         if (pendingRemoveNumber !== null && removeAfterPick.checked) {
@@ -1239,7 +1263,8 @@
         const n = numbers.length;
         const targetIndex = secureRandomInt(n);
         const sliceAngle = (2 * Math.PI) / n;
-        const jitter = (secureRandomFloat() - 0.5) * sliceAngle * 0.62;
+        const maxJitter = Math.min(sliceAngle * 0.30, 0.14);
+        const jitter = (secureRandomFloat() - 0.5) * 2 * maxJitter;
         const targetLocal = (targetIndex + 0.5) * sliceAngle + jitter;
 
         const desiredMod = ((POINTER_ANGLE - targetLocal) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
@@ -1285,7 +1310,7 @@
             wheelAura.style.setProperty('--aura-color', color.glow);
             wheelAura.classList.add('celebrate');
 
-            resultValue.textContent = String(picked);
+            setResultDisplay(String(picked));
             resultValue.classList.remove('pop');
             void resultValue.offsetWidth;
             resultValue.classList.add('pop');
@@ -1349,9 +1374,11 @@
 
       resetBtn.addEventListener('click', () => {
         if (spinning) return;
-        resultValue.textContent = '—';
+        setResultDisplay('—');
         applyRangeFromInputs();
       });
+
+      removeAfterPick.addEventListener('change', updateStatus);
 
       clearHistoryBtn.addEventListener('click', () => {
         history = [];
