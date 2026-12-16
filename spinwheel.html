@@ -1009,6 +1009,12 @@
         spinBtn.disabled = !canSpin;
         hubSpin.disabled = !canSpin;
         shuffleBtn.disabled = spinning || n < 2;
+        minInput.disabled = spinning;
+        maxInput.disabled = spinning;
+        resetBtn.disabled = spinning;
+        presets.querySelectorAll('.pill-btn').forEach(btn => {
+          btn.disabled = spinning;
+        });
       }
 
       function parseWholeNumber(raw) {
@@ -1019,6 +1025,7 @@
       }
 
       function applyRangeFromInputs() {
+        if (spinning) return false;
         const minV = parseWholeNumber(minInput.value);
         const maxV = parseWholeNumber(maxInput.value);
 
