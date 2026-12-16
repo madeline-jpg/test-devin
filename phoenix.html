@@ -410,6 +410,13 @@
 
     .city-group {
       cursor: pointer;
+      outline: none;
+    }
+
+    .city-group:focus-visible .city-halo {
+      opacity: 0.75;
+      stroke: #38bdf8;
+      stroke-width: 1.5;
     }
 
     .city-halo {
@@ -1448,7 +1455,10 @@
         const g = createSvg("g", {
           class: "city-group",
           transform: `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`,
-          "data-city": city.name
+          "data-city": city.name,
+          tabindex: "0",
+          role: "button",
+          "aria-label": `${city.name}, ${city.country} — inspect or pin timezone`
         });
         const hit = createSvg("circle", { cx: 0, cy: 0, r: 10, fill: "transparent" });
         const halo = createSvg("circle", { cx: 0, cy: 0, r: city.major ? 7 : 5, class: "city-halo", fill: "#38bdf8" });
@@ -1469,7 +1479,7 @@
           g.appendChild(label);
         }
 
-        g.addEventListener("mouseenter", () => {
+        const activateCity = () => {
           const info = getZoneInfo(getActiveDate(), { tz: city.tz });
           const bandOff = Math.round(info.tzOffsetMin / 60);
           setHoverTarget({
@@ -1481,15 +1491,39 @@
             citiesHint: ""
           });
           g.classList.add("active");
-        });
+        };
+
+        g.addEventListener("mouseenter", activateCity);
 
         g.addEventListener("mouseleave", () => {
           g.classList.remove("active");
         });
 
+        g.addEventListener("focus", () => {
+          activateCity();
+          const rect = dot.getBoundingClientRect();
+          tooltipEl.classList.add("visible");
+          positionTooltip(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        });
+
+        g.addEventListener("blur", () => {
+          g.classList.remove("active");
+          tooltipEl.classList.remove("visible");
+          activeHover = null;
+          highlightBand(null);
+          hoverSummaryEl.textContent = "Hover anywhere on the map to inspect local time across time zones";
+        });
+
         g.addEventListener("click", (e) => {
           e.stopPropagation();
           pinZone({ id: city.tz, title: city.name, tz: city.tz });
+        });
+
+        g.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            pinZone({ id: city.tz, title: city.name, tz: city.tz });
+          }
         });
 
         citiesLayer.appendChild(g);
