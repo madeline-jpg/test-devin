@@ -1601,11 +1601,11 @@
 
       <div class="qa-controls">
         <div class="filter-pills" role="group" aria-label="Filter questions by topic">
-          <button type="button" class="filter-pill active" data-filter="all">All questions (8)</button>
-          <button type="button" class="filter-pill" data-filter="product">Product &amp; Workflow</button>
-          <button type="button" class="filter-pill" data-filter="security">Security &amp; Trust</button>
-          <button type="button" class="filter-pill" data-filter="adoption">Team Adoption</button>
-          <button type="button" class="filter-pill" data-filter="ecosystem">Agents &amp; API</button>
+          <button type="button" class="filter-pill active" data-filter="all" aria-pressed="true">All questions (8)</button>
+          <button type="button" class="filter-pill" data-filter="product" aria-pressed="false">Product &amp; Workflow</button>
+          <button type="button" class="filter-pill" data-filter="security" aria-pressed="false">Security &amp; Trust</button>
+          <button type="button" class="filter-pill" data-filter="adoption" aria-pressed="false">Team Adoption</button>
+          <button type="button" class="filter-pill" data-filter="ecosystem" aria-pressed="false">Agents &amp; API</button>
         </div>
         <button type="button" class="qa-toggle-all" id="toggleAllBtn">Collapse all</button>
       </div>
@@ -1948,8 +1948,11 @@
       filterPills.forEach((pill) => {
         pill.addEventListener('click', () => {
           const filter = pill.getAttribute('data-filter');
-          filterPills.forEach((p) => p.classList.remove('active'));
-          pill.classList.add('active');
+          filterPills.forEach((p) => {
+            const isSelected = p === pill;
+            p.classList.toggle('active', isSelected);
+            p.setAttribute('aria-pressed', String(isSelected));
+          });
 
           qaItems.forEach((item) => {
             const matches = filter === 'all' || item.getAttribute('data-category') === filter;
