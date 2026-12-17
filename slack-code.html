@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slack Code — Now building is a team sport</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================
+       Slack Brand Design Tokens
+       Primary: Aubergine #4A154B / #611F69 / #7C3085
+       Surfaces: White #FFFFFF / Horchata #F4EDE4 / Warm Gray #F8F8F8
+       Accents: Blue #36C5F0, Green #2EB67D, Yellow #ECB22E, Red #E01E5A
+       Text: Ink #1D1C1D, Secondary #454245, Muted #616061
+       ========================================================== */
+    :root {
+      --slack-aubergine: #4A154B;
+      --slack-aubergine-dark: #350D36;
+      --slack-purple: #611F69;
+      --slack-purple-hover: #7C3085;
+      --slack-horchata: #F4EDE4;
+      --slack-horchata-deep: #EAE0D5;
+      --slack-white: #FFFFFF;
+      --slack-surface: #F8F8F8;
+      --slack-border: #E0DCE0;
+      --slack-border-subtle: #ECE9EC;
+
+      --slack-ink: #1D1C1D;
+      --slack-ink-secondary: #454245;
+      --slack-ink-muted: #616061;
+
+      --slack-blue: #36C5F0;
+      --slack-link: #1264A3;
+      --slack-link-hover: #0B4C8C;
+      --slack-green: #2EB67D;
+      --slack-green-deep: #007A5A;
+      --slack-yellow: #ECB22E;
+      --slack-red: #E01E5A;
+
+      --font-display: 'Plus Jakarta Sans', 'Larsseit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-body: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --shadow-sm: 0 1px 3px rgba(29, 28, 29, 0.08);
+      --shadow-md: 0 8px 24px rgba(29, 28, 29, 0.08), 0 1px 3px rgba(29, 28, 29, 0.05);
+      --shadow-lg: 0 20px 48px rgba(74, 21, 75, 0.14), 0 4px 12px rgba(29, 28, 29, 0.06);
+      --max-w: 1180px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--slack-ink);
+      background: var(--slack-white);
+    }
+
+    a {
+      color: var(--slack-link);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Announcement Banner */
+    .announcement-bar {
+      background: var(--slack-aubergine);
+      color: var(--slack-white);
+      font-size: 14px;
+      padding: 10px 24px;
+      text-align: center;
+    }
+
+    .announcement-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .announcement-pill {
+      background: rgba(255, 255, 255, 0.18);
+      color: var(--slack-white);
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .announcement-bar a {
+      color: #8BE0FA;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .announcement-bar a:hover {
+      color: var(--slack-white);
+    }
+
+    /* Navigation */
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--slack-border-subtle);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--slack-ink);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.025em;
+      color: var(--slack-ink);
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--slack-border);
+    }
+
+    .brand-product {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--slack-purple);
+      letter-spacing: -0.01em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      color: var(--slack-ink);
+      font-weight: 700;
+      font-size: 15px;
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--slack-purple);
+      text-decoration: none;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons — Slack Marketing Style */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 12px 22px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+      text-decoration: none;
+      line-height: 1.1;
+    }
+
+    .btn:hover {
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--slack-purple);
+      color: var(--slack-white);
+      border-color: var(--slack-purple);
+    }
+
+    .btn-primary:hover {
+      background: var(--slack-purple-hover);
+      border-color: var(--slack-purple-hover);
+      box-shadow: 0 4px 12px rgba(97, 31, 105, 0.24);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--slack-purple);
+      border-color: var(--slack-purple);
+    }
+
+    .btn-outline:hover {
+      background: rgba(97, 31, 105, 0.06);
+      border-color: var(--slack-purple-hover);
+      color: var(--slack-purple-hover);
+    }
+
+    .btn-white {
+      background: var(--slack-white);
+      color: var(--slack-aubergine);
+      border-color: var(--slack-white);
+    }
+
+    .btn-white:hover {
+      background: var(--slack-horchata);
+      border-color: var(--slack-horchata);
+    }
+
+    .btn-outline-white {
+      background: transparent;
+      color: var(--slack-white);
+      border-color: rgba(255, 255, 255, 0.72);
+    }
+
+    .btn-outline-white:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--slack-white);
+    }
+
+    .btn-sm {
+      padding: 9px 16px;
+      font-size: 13px;
+    }
+
+    /* Typography Helpers */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--slack-purple);
+      margin-bottom: 14px;
+    }
+
+    .eyebrow-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--slack-green);
+      display: inline-block;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      margin: 0;
+      color: var(--slack-ink);
+      letter-spacing: -0.025em;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(180deg, var(--slack-horchata) 0%, #FAF6F1 68%, var(--slack-white) 100%);
+      padding: 64px 0 80px;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.08fr);
+      gap: 48px;
+      align-items: center;
+    }
+
+    .hero-title {
+      font-size: clamp(36px, 4.4vw, 54px);
+      line-height: 1.08;
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+
+    .hero-title span {
+      color: var(--slack-purple);
+    }
+
+    .hero-subtitle {
+      font-size: 19px;
+      line-height: 1.55;
+      color: var(--slack-ink-secondary);
+      margin: 0 0 28px;
+      max-width: 540px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(74, 21, 75, 0.12);
+      font-size: 14px;
+      color: var(--slack-ink-secondary);
+    }
+
+    .hero-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+    }
+
+    /* Interactive Code Channel Mockup */
+    .channel-window {
+      background: var(--slack-white);
+      border: 1px solid var(--slack-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .channel-chrome {
+      background: var(--slack-aubergine);
+      color: var(--slack-white);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .chrome-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .window-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .window-dots span:nth-child(1) { background: var(--slack-red); }
+    .window-dots span:nth-child(2) { background: var(--slack-yellow); }
+    .window-dots span:nth-child(3) { background: var(--slack-green); }
+
+    .channel-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .channel-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .channel-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(46, 182, 125, 0.22);
+      color: #A7F3D0;
+      white-space: nowrap;
+    }
+
+    .channel-status-chip.merged {
+      background: rgba(54, 197, 240, 0.24);
+      color: #BAE6FD;
+    }
+
+    .channel-tabs {
+      display: flex;
+      background: #FAF9FA;
+      border-bottom: 1px solid var(--slack-border-subtle);
+      padding: 0 12px;
+      gap: 4px;
+    }
+
+    .channel-tab {
+      appearance: none;
+      background: none;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      padding: 11px 14px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slack-ink-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .channel-tab:hover {
+      color: var(--slack-ink);
+    }
+
+    .channel-tab[aria-selected="true"] {
+      color: var(--slack-purple);
+      border-bottom-color: var(--slack-purple);
+    }
+
+    .tab-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #EDE4EE;
+      color: var(--slack-purple);
+    }
+
+    .channel-panel {
+      display: none;
+      padding: 18px 20px;
+      min-height: 318px;
+    }
+
+    .channel-panel.active {
+      display: block;
+    }
+
+    /* Messages inside Session tab */
+    .msg {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .msg:last-child {
+      margin-bottom: 0;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--slack-white);
+      flex-shrink: 0;
+    }
+
+    .avatar-agent {
+      background: var(--slack-purple);
+    }
+
+    .avatar-human {
+      background: var(--slack-link);
+    }
+
+    .msg-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .msg-header {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      margin-bottom: 3px;
+    }
+
+    .msg-author {
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--slack-ink);
+    }
+
+    .app-tag {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: #EDE4EE;
+      color: var(--slack-purple);
+    }
+
+    .msg-time {
+      font-size: 12px;
+      color: var(--slack-ink-muted);
+    }
+
+    .msg-text {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--slack-ink-secondary);
+      margin: 0;
+    }
+
+    .inline-code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: #F4F1F4;
+      color: var(--slack-red);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid #E6E0E6;
+    }
+
+    .pr-card {
+      margin-top: 10px;
+      border: 1px solid var(--slack-border);
+      border-left: 4px solid var(--slack-green);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      background: #FCFBFC;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pr-card-title {
+      font-weight: 900;
+      font-size: 13.5px;
+      color: var(--slack-ink);
+    }
+
+    .pr-card-meta {
+      font-size: 12px;
+      color: var(--slack-ink-muted);
+      margin-top: 2px;
+    }
+
+    .pr-merge-btn {
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--slack-green-deep);
+      color: var(--slack-white);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .pr-merge-btn:hover {
+      background: #00664B;
+    }
+
+    .pr-merge-btn.merged {
+      background: #E8F5EF;
+      color: var(--slack-green-deep);
+      cursor: default;
+    }
+
+    /* Code Diff Tab */
+    .diff-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--slack-ink-muted);
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--slack-border-subtle);
+    }
+
+    .diff-stats {
+      display: inline-flex;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-weight: 500;
+    }
+
+    .stat-add { color: var(--slack-green-deep); }
+    .stat-del { color: var(--slack-red); }
+
+    .diff-box {
+      border: 1px solid var(--slack-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .diff-file {
+      background: #F4F1F4;
+      padding: 7px 12px;
+      font-weight: 600;
+      color: var(--slack-ink);
+      border-bottom: 1px solid var(--slack-border);
+    }
+
+    .diff-line {
+      display: flex;
+      padding: 0 12px;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .diff-line.del {
+      background: #FCE8EE;
+      color: #8F113B;
+    }
+
+    .diff-line.add {
+      background: #E7F7EF;
+      color: #065F46;
+    }
+
+    .diff-num {
+      width: 28px;
+      color: var(--slack-ink-muted);
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    /* Canvas Tab */
+    .canvas-doc h4 {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .canvas-doc p {
+      font-size: 13.5px;
+      color: var(--slack-ink-secondary);
+      margin: 0 0 14px;
+      line-height: 1.55;
+    }
+
+    .canvas-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--slack-link);
+      background: #E8F4FA;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+
+    .channel-footer {
+      border-top: 1px solid var(--slack-border-subtle);
+      background: #FAF9FA;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--slack-ink-muted);
+    }
+
+    /* Section Defaults */
+    .section {
+      padding: 84px 0;
+    }
+
+    .section-horchata {
+      background: var(--slack-horchata);
+    }
+
+    .section-surface {
+      background: var(--slack-surface);
+    }
+
+    .section-header {
+      max-width: 720px;
+      margin-bottom: 48px;
+    }
+
+    .section-header.centered {
+      margin-left: auto;
+      margin-right: auto;
+      text-align: center;
+    }
+
+    .section-title {
+      font-size: clamp(28px, 3.3vw, 40px);
+      line-height: 1.15;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .section-lead {
+      font-size: 18px;
+      color: var(--slack-ink-secondary);
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    /* 3-Column Value Pillars */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .pillar-card {
+      background: var(--slack-white);
+      border: 1px solid var(--slack-border);
+      border-radius: var(--radius-lg);
+      padding: 30px 28px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .pillar-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .pillar-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .pillar-icon.blue { background: rgba(54, 197, 240, 0.16); color: var(--slack-link); }
+    .pillar-icon.green { background: rgba(46, 182, 125, 0.16); color: var(--slack-green-deep); }
+    .pillar-icon.purple { background: rgba(97, 31, 105, 0.12); color: var(--slack-purple); }
+
+    .pillar-eyebrow {
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--slack-purple);
+    }
+
+    .pillar-card h3 {
+      font-size: 21px;
+      line-height: 1.25;
+      font-weight: 800;
+    }
+
+    .pillar-card p {
+      margin: 0;
+      font-size: 15.5px;
+      color: var(--slack-ink-secondary);
+      line-height: 1.6;
+    }
+
+    /* How It Works / Agent UX Strip */
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+    }
+
+    .workflow-step {
+      position: relative;
+      padding: 24px;
+      background: var(--slack-white);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--slack-border-subtle);
+    }
+
+    .step-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--slack-aubergine);
+      color: var(--slack-white);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
+    .workflow-step h3 {
+      font-size: 19px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .workflow-step p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--slack-ink-secondary);
+    }
+
+    /* ==========================================================
+       KEY QUESTIONS (Executive Overview & Interactive FAQ Hub)
+       ========================================================== */
+    .qa-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      appearance: none;
+      background: var(--slack-white);
+      border: 1.5px solid var(--slack-border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--slack-ink-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--slack-purple);
+      color: var(--slack-purple);
+    }
+
+    .filter-pill.active {
+      background: var(--slack-purple);
+      border-color: var(--slack-purple);
+      color: var(--slack-white);
+    }
+
+    .qa-toggle-all {
+      appearance: none;
+      background: none;
+      border: none;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--slack-link);
+      cursor: pointer;
+      padding: 6px 8px;
+    }
+
+    .qa-toggle-all:hover {
+      color: var(--slack-link-hover);
+      text-decoration: underline;
+    }
+
+    .qa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .qa-item {
+      background: var(--slack-white);
+      border: 1px solid var(--slack-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .qa-item.open {
+      border-color: rgba(97, 31, 105, 0.35);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .qa-item.hidden {
+      display: none;
+    }
+
+    .qa-trigger {
+      width: 100%;
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 22px 24px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      cursor: pointer;
+    }
+
+    .qa-trigger-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .qa-category-tag {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--slack-purple);
+    }
+
+    .qa-question {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--slack-ink);
+      line-height: 1.3;
+    }
+
+    .qa-chevron {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #F4F1F4;
+      color: var(--slack-purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .qa-item.open .qa-chevron {
+      transform: rotate(180deg);
+      background: var(--slack-purple);
+      color: var(--slack-white);
+    }
+
+    .qa-answer {
+      display: none;
+      padding: 0 24px 22px;
+      color: var(--slack-ink-secondary);
+      font-size: 15.5px;
+      line-height: 1.65;
+      border-top: 1px solid var(--slack-border-subtle);
+    }
+
+    .qa-item.open .qa-answer {
+      display: block;
+      padding-top: 16px;
+    }
+
+    .qa-answer p {
+      margin: 0 0 10px;
+    }
+
+    .qa-answer p:last-child {
+      margin-bottom: 0;
+    }
+
+    .qa-highlights {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .qa-chip {
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--slack-horchata);
+      color: var(--slack-aubergine);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Ecosystem & Custom API Section */
+    .ecosystem-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+      gap: 32px;
+      align-items: stretch;
+    }
+
+    .partner-card {
+      background: var(--slack-white);
+      border: 1px solid var(--slack-border);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+    }
+
+    .partner-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .partner-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--slack-surface);
+      border: 1px solid var(--slack-border);
+      border-radius: var(--radius-md);
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--slack-ink);
+    }
+
+    .partner-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .api-card {
+      background: var(--slack-aubergine);
+      color: var(--slack-white);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .api-card .eyebrow {
+      color: #8BE0FA;
+      margin-bottom: 10px;
+    }
+
+    .api-card h3 {
+      color: var(--slack-white);
+      font-size: 26px;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .api-card p {
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 15.5px;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    /* Quote Section */
+    .quote-card {
+      max-width: 880px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .quote-marks {
+      font-family: var(--font-display);
+      font-size: 52px;
+      line-height: 1;
+      color: var(--slack-purple);
+      opacity: 0.35;
+      margin-bottom: 8px;
+    }
+
+    .quote-text {
+      font-family: var(--font-display);
+      font-size: clamp(20px, 2.5vw, 28px);
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--slack-ink);
+      margin: 0 0 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .quote-attribution {
+      font-size: 15px;
+      color: var(--slack-ink-muted);
+    }
+
+    .quote-attribution strong {
+      color: var(--slack-ink);
+    }
+
+    /* Closing Aubergine Banner */
+    .cta-banner {
+      background: var(--slack-aubergine);
+      color: var(--slack-white);
+      padding: 80px 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 20% 20%, rgba(54, 197, 240, 0.14), transparent 45%),
+                  radial-gradient(circle at 82% 75%, rgba(224, 30, 90, 0.16), transparent 45%);
+      pointer-events: none;
+    }
+
+    .cta-banner-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .cta-banner h2 {
+      color: var(--slack-white);
+      font-size: clamp(32px, 4vw, 46px);
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .cta-banner p {
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 18px;
+      margin: 0 0 30px;
+    }
+
+    .cta-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--slack-white);
+      border-top: 1px solid var(--slack-border-subtle);
+      padding: 36px 0;
+      font-size: 14px;
+      color: var(--slack-ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-links a {
+      color: var(--slack-ink-muted);
+      font-weight: 700;
+    }
+
+    .footer-links a:hover {
+      color: var(--slack-purple);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .hero-grid,
+      .ecosystem-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pillars-grid,
+      .workflow-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 44px 0 56px;
+      }
+
+      .section {
+        padding: 60px 0;
+      }
+
+      .nav-actions .btn-outline {
+        display: none;
+      }
+
+      .qa-trigger {
+        padding: 18px;
+      }
+
+      .qa-answer {
+        padding: 0 18px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Announcement -->
+  <div class="announcement-bar">
+    <div class="announcement-inner">
+      <span class="announcement-pill">New</span>
+      <span>Review, approve, and merge pull requests right from a code channel—on desktop and mobile.</span>
+      <a href="#key-questions">See how it works →</a>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a href="#" class="brand" aria-label="Slack Code Home">
+        <!-- Slack 4-color octothorpe mark -->
+        <svg width="28" height="28" viewBox="0 0 54 54" fill="none" aria-hidden="true">
+          <path d="M19.712.133a5.381 5.381 0 0 0-5.376 5.387 5.381 5.381 0 0 0 5.376 5.386h5.376V5.52A5.381 5.381 0 0 0 19.712.133m0 14.365H5.376A5.381 5.381 0 0 0 0 19.884a5.381 5.381 0 0 0 5.376 5.387h14.336a5.381 5.381 0 0 0 5.376-5.387 5.381 5.381 0 0 0-5.376-5.386" fill="#36C5F0"/>
+          <path d="M53.76 19.884a5.381 5.381 0 0 0-5.376-5.386 5.381 5.381 0 0 0-5.376 5.386v5.387h5.376a5.381 5.381 0 0 0 5.376-5.387m-14.336 0V5.52A5.381 5.381 0 0 0 34.048.133a5.381 5.381 0 0 0-5.376 5.387v14.364a5.381 5.381 0 0 0 5.376 5.387 5.381 5.381 0 0 0 5.376-5.387" fill="#2EB67D"/>
+          <path d="M34.048 54a5.381 5.381 0 0 0 5.376-5.387 5.381 5.381 0 0 0-5.376-5.386h-5.376v5.386A5.381 5.381 0 0 0 34.048 54m0-14.365h14.336a5.381 5.381 0 0 0 5.376-5.386 5.381 5.381 0 0 0-5.376-5.387H34.048a5.381 5.381 0 0 0-5.376 5.387 5.381 5.381 0 0 0 5.376 5.386" fill="#ECB22E"/>
+          <path d="M0 34.249a5.381 5.381 0 0 0 5.376 5.386 5.381 5.381 0 0 0 5.376-5.386v-5.387H5.376A5.381 5.381 0 0 0 0 34.25m14.336-.001v14.364A5.381 5.381 0 0 0 19.712 54a5.381 5.381 0 0 0 5.376-5.387V34.25a5.381 5.381 0 0 0-5.376-5.387 5.381 5.381 0 0 0-5.376 5.387" fill="#E01E5A"/>
+        </svg>
+        <span class="brand-name">slack</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-product">Slack Code</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#why-slack-code">Overview</a></li>
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="#key-questions">Key Questions</a></li>
+        <li><a href="#ecosystem">Agents &amp; API</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="https://slack.com/contact-sales" class="btn btn-outline btn-sm" target="_blank" rel="noopener">Talk to Sales</a>
+        <a href="https://slack.com/features/code-channels" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          Introducing Slack Code
+        </div>
+        <h1 class="hero-title">Now building is a <span>team sport</span>.</h1>
+        <p class="hero-subtitle">
+          Slack Code brings you, your teammates, and AI agents together to build in the open. Mention an agent to spin up a dedicated code channel, pull in your team, and watch ideas become shippable software.
+        </p>
+        <div class="hero-cta-row">
+          <a href="#key-questions" class="btn btn-primary">Explore Key Questions</a>
+          <a href="https://slack.com/contact-sales" class="btn btn-outline" target="_blank" rel="noopener">Talk to Sales</a>
+        </div>
+        <div class="hero-meta">
+          <span class="hero-meta-item">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="9" fill="#2EB67D" fill-opacity="0.18"/>
+              <path d="M6.5 10.2L8.9 12.6L13.8 7.5" stroke="#007A5A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Enterprise security built in
+          </span>
+          <span class="hero-meta-item">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="9" fill="#36C5F0" fill-opacity="0.22"/>
+              <path d="M6.5 10.2L8.9 12.6L13.8 7.5" stroke="#1264A3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            13+ partner &amp; custom agents
+          </span>
+          <span class="hero-meta-item">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="9" fill="#611F69" fill-opacity="0.14"/>
+              <path d="M6.5 10.2L8.9 12.6L13.8 7.5" stroke="#611F69" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Desktop &amp; mobile PR approvals
+          </span>
+        </div>
+      </div>
+
+      <!-- Interactive Slack Code Channel Preview -->
+      <div class="channel-window" role="region" aria-label="Interactive Slack Code channel preview">
+        <div class="channel-chrome">
+          <div class="chrome-left">
+            <div class="window-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <div class="channel-title-wrap">
+              <span class="channel-name">#bug-button-darkmode</span>
+            </div>
+          </div>
+          <span id="channelStatusChip" class="channel-status-chip">
+            <span>●</span> Ready for review
+          </span>
+        </div>
+
+        <div class="channel-tabs" role="tablist" aria-label="Code channel views">
+          <button class="channel-tab" role="tab" aria-selected="true" aria-controls="panel-session" id="tab-session">
+            Session
+          </button>
+          <button class="channel-tab" role="tab" aria-selected="false" aria-controls="panel-code" id="tab-code">
+            Code <span class="tab-badge">+12 −9</span>
+          </button>
+          <button class="channel-tab" role="tab" aria-selected="false" aria-controls="panel-canvas" id="tab-canvas">
+            Canvas
+          </button>
+        </div>
+
+        <!-- Tab 1: Session -->
+        <div class="channel-panel active" id="panel-session" role="tabpanel" aria-labelledby="tab-session">
+          <div class="msg">
+            <div class="avatar avatar-agent" aria-hidden="true">AI</div>
+            <div class="msg-body">
+              <div class="msg-header">
+                <span class="msg-author">Coding Agent</span>
+                <span class="app-tag">Agent</span>
+                <span class="msg-time">9:38 AM</span>
+              </div>
+              <p class="msg-text">
+                I found the root cause: the CTA button label uses a light-grey dark-mode token that fails contrast checks. What brand color should we apply instead?
+              </p>
+            </div>
+          </div>
+
+          <div class="msg">
+            <div class="avatar avatar-human" aria-hidden="true">ZM</div>
+            <div class="msg-body">
+              <div class="msg-header">
+                <span class="msg-author">Zoe Maxwell</span>
+                <span class="msg-time">9:40 AM</span>
+              </div>
+              <p class="msg-text">
+                Let's swap the background to <span class="inline-code">#611f69</span> and the hover state to <span class="inline-code">#7c3085</span> to match our Slack style guide.
+              </p>
+            </div>
+          </div>
+
+          <div class="msg">
+            <div class="avatar avatar-agent" aria-hidden="true">AI</div>
+            <div class="msg-body">
+              <div class="msg-header">
+                <span class="msg-author">Coding Agent</span>
+                <span class="app-tag">Agent</span>
+                <span class="msg-time">9:41 AM</span>
+              </div>
+              <p class="msg-text">
+                Updated <span class="inline-code">styles/cta-button.css</span> and verified WCAG AA contrast across light and dark modes.
+              </p>
+              <div class="pr-card">
+                <div>
+                  <div class="pr-card-title">PR #418: Fix CTA button contrast in dark mode</div>
+                  <div class="pr-card-meta">3 files changed · 1 commit · All checks passed</div>
+                </div>
+                <button type="button" class="pr-merge-btn" id="mergePrBtn">Approve &amp; Merge</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Code Diff -->
+        <div class="channel-panel" id="panel-code" role="tabpanel" aria-labelledby="tab-code">
+          <div class="diff-header">
+            <span>Comparing <span class="inline-code">main</span> → <span class="inline-code">update-cta-button-color</span></span>
+            <span class="diff-stats"><span class="stat-add">+12</span><span class="stat-del">−9</span></span>
+          </div>
+          <div class="diff-box">
+            <div class="diff-file">styles/cta-button.css</div>
+            <div class="diff-line"><span class="diff-num">12</span>.cta-button {</div>
+            <div class="diff-line"><span class="diff-num">13</span>  display: inline-block;</div>
+            <div class="diff-line"><span class="diff-num">14</span>  font-weight: 700;</div>
+            <div class="diff-line"><span class="diff-num">15</span>  padding: 12px 22px;</div>
+            <div class="diff-line del"><span class="diff-num">16</span>- background: #7c3aed;</div>
+            <div class="diff-line add"><span class="diff-num">17</span>+ background: #611f69;</div>
+            <div class="diff-line"><span class="diff-num">18</span>  color: #ffffff;</div>
+            <div class="diff-line"><span class="diff-num">19</span>  border-radius: 8px;</div>
+            <div class="diff-line"><span class="diff-num">20</span>}</div>
+            <div class="diff-line"><span class="diff-num">22</span>.cta-button:hover {</div>
+            <div class="diff-line del"><span class="diff-num">23</span>- background: #8b52f0;</div>
+            <div class="diff-line add"><span class="diff-num">24</span>+ background: #7c3085;</div>
+            <div class="diff-line"><span class="diff-num">25</span>}</div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Canvas -->
+        <div class="channel-panel" id="panel-canvas" role="tabpanel" aria-labelledby="tab-canvas">
+          <div class="canvas-doc">
+            <span class="canvas-tag">Auto-generated Canvas</span>
+            <h4>Overview</h4>
+            <p>
+              The "Buy now" button label was difficult to read in dark mode. Support flagged reports of low contrast across multiple devices.
+            </p>
+            <h4>Root cause &amp; Resolution</h4>
+            <p>
+              A light-grey dark-mode surface token was mistakenly applied to button text. Swapped CTA surfaces to Slack Aubergine (<span class="inline-code">#611f69</span> / hover <span class="inline-code">#7c3085</span>) with crisp white text, restoring accessibility compliance.
+            </p>
+            <p style="font-size: 12.5px; color: var(--slack-ink-muted);">
+              When the PR merges, this code channel auto-archives while the Canvas and discussion stay searchable across Slack.
+            </p>
+          </div>
+        </div>
+
+        <div class="channel-footer">
+          <span>Messages go directly to the active session</span>
+          <strong>Auto-archives when done</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Value Pillars -->
+  <section id="why-slack-code" class="section">
+    <div class="container">
+      <div class="section-header centered">
+        <div class="eyebrow">Why Slack Code</div>
+        <h2 class="section-title">Your AI dream team, working in the open</h2>
+        <p class="section-lead">
+          Move AI development out of isolated local terminals and into a shared space where engineers, designers, and stakeholders collaborate in real time.
+        </p>
+      </div>
+
+      <div class="pillars-grid">
+        <article class="pillar-card">
+          <div class="pillar-icon blue" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <span class="pillar-eyebrow">Open by design</span>
+          <h3>Turn AI work into teamwork</h3>
+          <p>
+            With code channels, AI work isn't a solo task. Your team guides agents together in real time—and because agents start with your channel context, they hit the ground running.
+          </p>
+        </article>
+
+        <article class="pillar-card">
+          <div class="pillar-icon green" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 18 22 12 16 6"/>
+              <polyline points="8 6 2 12 8 18"/>
+            </svg>
+          </div>
+          <span class="pillar-eyebrow">Anyone can build</span>
+          <h3>You bring the idea. Agents bring the code.</h3>
+          <p>
+            Slack Code turns any idea into working code inside a dedicated code channel. Describe what you need, preview changes, weigh in, and approve—no IDE required.
+          </p>
+        </article>
+
+        <article class="pillar-card">
+          <div class="pillar-icon purple" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <span class="pillar-eyebrow">Built on trust</span>
+          <h3>Nothing ships without your sign-off</h3>
+          <p>
+            Every message to an AI agent gets the same enterprise security as everything else in Slack—EKM, DLP, Discovery APIs, and workspace permissions. Humans always stay in control.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- How Agents Work Better in Slack -->
+  <section id="how-it-works" class="section section-surface">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">How it works</div>
+        <h2 class="section-title">Agents that feel like teammates, not tools</h2>
+        <p class="section-lead">
+          Slack Code keeps fast-moving agent work organized, transparent, and easy to revisit without cluttering your main channels.
+        </p>
+      </div>
+
+      <div class="workflow-grid">
+        <div class="workflow-step">
+          <div class="step-number">1</div>
+          <h3>Find agents faster</h3>
+          <p>
+            All your agents live in the dedicated <strong>Agents tab</strong>. Check in on active sessions, track live status, and spot immediately when an agent needs your input.
+          </p>
+        </div>
+
+        <div class="workflow-step">
+          <div class="step-number">2</div>
+          <h3>Keep conversations clean</h3>
+          <p>
+            Agents spin up a temporary code channel and do their heavy lifting quietly in the background—so your core team channels stay focused and noise-free.
+          </p>
+        </div>
+
+        <div class="workflow-step">
+          <div class="step-number">3</div>
+          <h3>Pick up where you left off</h3>
+          <p>
+            Smarter threads automatically generate clear titles, and completed code channels auto-archive while keeping every decision, diff, and Canvas searchable.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KEY QUESTIONS: High-Level Executive & Customer FAQ Overview -->
+  <section id="key-questions" class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">High-Level Overview</div>
+        <h2 class="section-title">Key questions about Slack Code</h2>
+        <p class="section-lead">
+          Quick, straightforward answers to the top questions teams and leaders ask when evaluating Slack Code.
+        </p>
+      </div>
+
+      <div class="qa-controls">
+        <div class="filter-pills" role="group" aria-label="Filter questions by topic">
+          <button type="button" class="filter-pill active" data-filter="all">All questions (8)</button>
+          <button type="button" class="filter-pill" data-filter="product">Product &amp; Workflow</button>
+          <button type="button" class="filter-pill" data-filter="security">Security &amp; Trust</button>
+          <button type="button" class="filter-pill" data-filter="adoption">Team Adoption</button>
+          <button type="button" class="filter-pill" data-filter="ecosystem">Agents &amp; API</button>
+        </div>
+        <button type="button" class="qa-toggle-all" id="toggleAllBtn">Collapse all</button>
+      </div>
+
+      <div class="qa-list" id="qaList">
+        <!-- Q1 -->
+        <article class="qa-item open" data-category="product">
+          <button type="button" class="qa-trigger" aria-expanded="true">
+            <span class="qa-trigger-left">
+              <span class="qa-category-tag">Product &amp; Workflow</span>
+              <span class="qa-question">How is Slack Code different from regular Slack channels?</span>
+            </span>
+            <span class="qa-chevron" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+            </span>
+          </button>
+          <div class="qa-answer">
+            <p>
+              Slack Code creates a dedicated, temporary workspace called a <strong>code channel</strong> for a specific task or project. When you mention an agent, it spins up a focused space for your team and the agent to collaborate—complete with live status, code diffs, PR cards, and Canvas docs—without cluttering your main channels.
+            </p>
+            <p>
+              Once the work wraps up, the code channel archives automatically while all context remains fully searchable in Slack.
+            </p>
+            <div class="qa-highlights">
+              <span class="qa-chip">Dedicated per task</span>
+              <span class="qa-chip">Auto-archives on completion</span>
+              <span class="qa-chip">Fully searchable history</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Q2 -->
+        <article class="qa-item open" data-category="security">
+          <button type="button" class="qa-trigger" aria-expanded="true">
+            <span class="qa-trigger-left">
+              <span class="qa-category-tag">Security &amp; Trust</span>
+              <span class="qa-question">Do we need to set up new security or compliance rules for AI agents?</span>
+            </span>
+            <span class="qa-chevron" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+            </span>
+          </button>
+          <div class="qa-answer">
+            <p>
+              No. Code channels inherit Slack's existing enterprise-grade security, governance, and permissions model out of the box—including <strong>Enterprise Key Management (EKM)</strong>, <strong>Data Loss Prevention (DLP)</strong>, and <strong>Discovery APIs</strong>.
+            </p>
+            <p>
+              Agents only access the conversations and information they are explicitly permitted to see, and nothing ships without human review and sign-off.
+            </p>
+            <div class="qa-highlights">
+              <span class="qa-chip">EKM &amp; DLP supported</span>
+              <span class="qa-chip">Discovery APIs</span>
+              <span class="qa-chip">Human-in-the-loop sign-off</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Q3 -->
+        <article class="qa-item open" data-category="adoption">
+          <button type="button" class="qa-trigger" aria-expanded="true">
+            <span class="qa-trigger-left">
+              <span class="qa-category-tag">Team Adoption</span>
+              <span class="qa-question">Can non-technical employees use Slack Code?</span>
+            </span>
+            <span class="qa-chevron" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+            </span>
+          </button>
+          <div class="qa-answer">
+            <p>
+              Yes! You don't need to write code or open an IDE to collaborate in Slack Code. Product managers, designers, marketers, and support leads can describe an idea in plain language, inspect live previews and Canvas summaries, and share feedback right inside the code channel alongside engineers.
+            </p>
+          </div>
+        </article>
+
+        <!-- Q4 -->
+        <article class="qa-item" data-category="ecosystem">
+          <button type="button" class="qa-trigger" aria-expanded="false">
+            <span class="qa-trigger-left">
+              <span class="qa-category-tag">Agents &amp; API</span>
+              <span class="qa-question">Which AI agent apps work with Slack Code today?</span>
+            </span>
+            <span class="qa-chevron" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+            </span>
+          </button>
+          <div class="qa-answer">
+            <p>
+              Code channels support leading software engineering agents out of the box, including <strong>Devin from Cognition</strong>, <strong>Claude from Anthropic</strong>, <strong>GitHub Copilot</strong>, <strong>CodeRabbit</strong>, <strong>Datadog</strong>, <strong>Factory</strong>, <strong>Lovable</strong>, <strong>Mistral</strong>, <strong>Snowflake</strong>, <strong>Vercel</strong>, <strong>Cedar</strong>, <strong>NanoClaw</strong>, and <strong>Rhythms</strong>—with more partner agents joining over time.
+            </p>
+          </div>
+        </article>
+
+        <!-- Q5 -->
+        <article class="qa-item" data-category="ecosystem">
+          <button type="button" class="qa-trigger" aria-expanded="false">
+            <span class="qa-trigger-left">
+              <span class="qa-category-tag">Agents &amp; API</span>
+              <span class="qa-question">Can we connect our own custom or internal agents?</span>
+            </span>
+            <span class="qa-chevron" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+            </span>
+          </button>
+          <div class="qa-answer">
+            <p>
+              Yes. Whether you're building a homegrown internal agent or publishing a partner app on the Slack Marketplace, the <strong>Slack Code API</strong> lets your agent create code channels, stream live session updates, attach code diffs and Canvas artifacts, and manage the full lifecycle. Your developers focus on agent logic while Slack handles the collaborative UI.
+            </p>
+          </div>
+        </article>
+
+        <!-- Q6 -->
+        <article class="qa-item" data-category="product">
+          <button type="button" class="qa-trigger" aria-expanded="false">
+            <span class="qa-trigger-left">
+              <span class="qa-category-tag">Product &amp; Workflow</span>
+              <span class="qa-question">Can teams review and merge pull requests directly in Slack?</span>
+            </span>
+            <span class="qa-chevron" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+            </span>
+          </button>
+          <div class="qa-answer">
+            <p>
+              Yes. Teams can inspect diffs, review changes, approve, and merge pull requests directly from a code channel—both on desktop and on mobile—keeping review cycles fast without constant context switching.
+            </p>
+          </div>
+        </article>
+
+        <!-- Q7 -->
+        <article class="qa-item" data-category="adoption">
+          <button type="button" class="qa-trigger" aria-expanded="false">
+            <span class="qa-trigger-left">
+              <span class="qa-category-tag">Team Adoption</span>
+              <span class="qa-question">How do teams keep track of multiple active agents without noise?</span>
+            </span>
+            <span class="qa-chevron" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+            </span>
+          </button>
+          <div class="qa-answer">
+            <p>
+              All agents live in the centralized <strong>Agents tab</strong>, where you can monitor active sessions, see real-time status, and jump straight to any session waiting for your approval. Agents work quietly in the background, and smarter threads automatically generate clear titles so returning to prior work is effortless.
+            </p>
+          </div>
+        </article>
+
+        <!-- Q8 -->
+        <article class="qa-item" data-category="ecosystem">
+          <button type="button" class="qa-trigger" aria-expanded="false">
+            <span class="qa-trigger-left">
+              <span class="qa-category-tag">Agents &amp; API</span>
+              <span class="qa-question">What can developers build using the new Agent UX features?</span>
+            </span>
+            <span class="qa-chevron" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+            </span>
+          </button>
+          <div class="qa-answer">
+            <p>
+              Developers can build multiplayer agent experiences that feel native to Slack—including dedicated presence in the Agents tab, focused code channels with structured artifacts, live progress indicators, and smarter auto-titled threads that make past sessions easy to find and resume.
+            </p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ecosystem & Custom API -->
+  <section id="ecosystem" class="section section-horchata">
+    <div class="container">
+      <div class="ecosystem-grid">
+        <div class="partner-card">
+          <div class="eyebrow">Open Ecosystem</div>
+          <h2 class="section-title" style="font-size: 30px;">Works with the agents your team already loves</h2>
+          <p class="section-lead" style="font-size: 16px;">
+            Bring leading coding and engineering agents directly into Slack Code channels—no vendor lock-in.
+          </p>
+          <div class="partner-grid" aria-label="Supported partner agents">
+            <span class="partner-pill"><span class="partner-dot" style="background:#611F69"></span>Devin (Cognition)</span>
+            <span class="partner-pill"><span class="partner-dot" style="background:#ECB22E"></span>Claude (Anthropic)</span>
+            <span class="partner-pill"><span class="partner-dot" style="background:#1D1C1D"></span>GitHub Copilot</span>
+            <span class="partner-pill"><span class="partner-dot" style="background:#36C5F0"></span>Vercel</span>
+            <span class="partner-pill"><span class="partner-dot" style="background:#611F69"></span>Datadog</span>
+            <span class="partner-pill"><span class="partner-dot" style="background:#E01E5A"></span>CodeRabbit</span>
+            <span class="partner-pill"><span class="partner-dot" style="background:#36C5F0"></span>Snowflake</span>
+            <span class="partner-pill"><span class="partner-dot" style="background:#E01E5A"></span>Lovable</span>
+            <span class="partner-pill"><span class="partner-dot" style="background:#2EB67D"></span>Factory</span>
+            <span class="partner-pill"><span class="partner-dot" style="background:#ECB22E"></span>Mistral</span>
+            <span class="partner-pill"><span class="partner-dot" style="background:#2EB67D"></span>Cedar</span>
+            <span class="partner-pill"><span class="partner-dot" style="background:#1264A3"></span>Rhythms</span>
+            <span class="partner-pill"><span class="partner-dot" style="background:#454245"></span>NanoClaw</span>
+          </div>
+        </div>
+
+        <div class="api-card">
+          <div>
+            <div class="eyebrow">Developer Friendly</div>
+            <h3>Custom agents welcome</h3>
+            <p>
+              With the Slack Code API, any homegrown or Marketplace agent can create a code channel, post live session updates, and share artifacts. Your developers focus on the agent—Slack takes care of the interface.
+            </p>
+          </div>
+          <div>
+            <a href="https://api.slack.com" class="btn btn-white" target="_blank" rel="noopener">Build with the API →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Partner Quote -->
+  <section class="section">
+    <div class="container">
+      <figure class="quote-card">
+        <div class="quote-marks" aria-hidden="true">“</div>
+        <blockquote class="quote-text">
+          Slack is a strategic part of a broader GitHub promise: humans set direction, agents close the loop. That has to be true wherever developers are working, which is why we're bringing Copilot into the flow of conversation in code channels to help teams turn shared intent into shippable software.
+        </blockquote>
+        <figcaption class="quote-attribution">
+          <strong>Mario Rodriguez</strong> · Chief Product Officer, GitHub
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Closing CTA Banner -->
+  <section class="cta-banner">
+    <div class="container cta-banner-inner">
+      <h2>So, what will you build?</h2>
+      <p>
+        Bring people and AI agents together in the open—with the enterprise trust your organization already relies on.
+      </p>
+      <div class="cta-actions">
+        <a href="https://slack.com/features/code-channels" class="btn btn-white" target="_blank" rel="noopener">Get Started</a>
+        <a href="https://slack.com/contact-sales" class="btn btn-outline-white" target="_blank" rel="noopener">Talk to Sales</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 54 54" fill="none" aria-hidden="true">
+          <path d="M19.712.133a5.381 5.381 0 0 0-5.376 5.387 5.381 5.381 0 0 0 5.376 5.386h5.376V5.52A5.381 5.381 0 0 0 19.712.133m0 14.365H5.376A5.381 5.381 0 0 0 0 19.884a5.381 5.381 0 0 0 5.376 5.387h14.336a5.381 5.381 0 0 0 5.376-5.387 5.381 5.381 0 0 0-5.376-5.386" fill="#36C5F0"/>
+          <path d="M53.76 19.884a5.381 5.381 0 0 0-5.376-5.386 5.381 5.381 0 0 0-5.376 5.386v5.387h5.376a5.381 5.381 0 0 0 5.376-5.387m-14.336 0V5.52A5.381 5.381 0 0 0 34.048.133a5.381 5.381 0 0 0-5.376 5.387v14.364a5.381 5.381 0 0 0 5.376 5.387 5.381 5.381 0 0 0 5.376-5.387" fill="#2EB67D"/>
+          <path d="M34.048 54a5.381 5.381 0 0 0 5.376-5.387 5.381 5.381 0 0 0-5.376-5.386h-5.376v5.386A5.381 5.381 0 0 0 34.048 54m0-14.365h14.336a5.381 5.381 0 0 0 5.376-5.386 5.381 5.381 0 0 0-5.376-5.387H34.048a5.381 5.381 0 0 0-5.376 5.387 5.381 5.381 0 0 0 5.376 5.386" fill="#ECB22E"/>
+          <path d="M0 34.249a5.381 5.381 0 0 0 5.376 5.386 5.381 5.381 0 0 0 5.376-5.386v-5.387H5.376A5.381 5.381 0 0 0 0 34.25m14.336-.001v14.364A5.381 5.381 0 0 0 19.712 54a5.381 5.381 0 0 0 5.376-5.387V34.25a5.381 5.381 0 0 0-5.376-5.387 5.381 5.381 0 0 0-5.376 5.387" fill="#E01E5A"/>
+        </svg>
+        <span style="font-weight: 700; color: var(--slack-ink);">Slack Code</span>
+        <span>· Product Marketing Overview</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://slack.com/features/code-channels" target="_blank" rel="noopener">Slack Code</a>
+        <a href="https://api.slack.com" target="_blank" rel="noopener">Slack API</a>
+        <a href="https://slack.com/trust" target="_blank" rel="noopener">Trust &amp; Security</a>
+        <a href="https://slack.com/media-kit" target="_blank" rel="noopener">Brand Guidelines</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // Interactive Code Channel Preview Tabs
+      const tabs = Array.from(document.querySelectorAll('.channel-tab'));
+      const panels = Array.from(document.querySelectorAll('.channel-panel'));
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          tabs.forEach((t) => t.setAttribute('aria-selected', 'false'));
+          panels.forEach((p) => p.classList.remove('active'));
+          tab.setAttribute('aria-selected', 'true');
+          const target = document.getElementById(tab.getAttribute('aria-controls'));
+          if (target) target.classList.add('active');
+        });
+      });
+
+      // Interactive PR Merge Button in Mockup
+      const mergeBtn = document.getElementById('mergePrBtn');
+      const statusChip = document.getElementById('channelStatusChip');
+      if (mergeBtn && statusChip) {
+        mergeBtn.addEventListener('click', () => {
+          if (mergeBtn.classList.contains('merged')) return;
+          mergeBtn.classList.add('merged');
+          mergeBtn.textContent = 'Merged ✓';
+          statusChip.classList.add('merged');
+          statusChip.innerHTML = '<span>✓</span> Merged · Archiving';
+        });
+      }
+
+      // Key Questions Accordion
+      const qaItems = Array.from(document.querySelectorAll('.qa-item'));
+      const toggleAllBtn = document.getElementById('toggleAllBtn');
+
+      function updateToggleAllLabel() {
+        const visible = qaItems.filter((item) => !item.classList.contains('hidden'));
+        const allOpen = visible.length > 0 && visible.every((item) => item.classList.contains('open'));
+        toggleAllBtn.textContent = allOpen ? 'Collapse all' : 'Expand all';
+      }
+
+      qaItems.forEach((item) => {
+        const trigger = item.querySelector('.qa-trigger');
+        trigger.addEventListener('click', () => {
+          const isOpen = item.classList.toggle('open');
+          trigger.setAttribute('aria-expanded', String(isOpen));
+          updateToggleAllLabel();
+        });
+      });
+
+      toggleAllBtn.addEventListener('click', () => {
+        const visible = qaItems.filter((item) => !item.classList.contains('hidden'));
+        const shouldOpen = !visible.every((item) => item.classList.contains('open'));
+        visible.forEach((item) => {
+          item.classList.toggle('open', shouldOpen);
+          item.querySelector('.qa-trigger').setAttribute('aria-expanded', String(shouldOpen));
+        });
+        updateToggleAllLabel();
+      });
+
+      // Category Filter Pills
+      const filterPills = Array.from(document.querySelectorAll('.filter-pill'));
+      filterPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const filter = pill.getAttribute('data-filter');
+          filterPills.forEach((p) => p.classList.remove('active'));
+          pill.classList.add('active');
+
+          qaItems.forEach((item) => {
+            const matches = filter === 'all' || item.getAttribute('data-category') === filter;
+            item.classList.toggle('hidden', !matches);
+          });
+          updateToggleAllLabel();
+        });
+      });
+
+      updateToggleAllLabel();
+    })();
+  </script>
+</body>
+</html>
