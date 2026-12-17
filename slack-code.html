@@ -1378,13 +1378,13 @@
         </div>
 
         <div class="channel-tabs" role="tablist" aria-label="Code channel views">
-          <button class="channel-tab" role="tab" aria-selected="true" aria-controls="panel-session" id="tab-session">
+          <button type="button" class="channel-tab" role="tab" aria-selected="true" tabindex="0" aria-controls="panel-session" id="tab-session">
             Session
           </button>
-          <button class="channel-tab" role="tab" aria-selected="false" aria-controls="panel-code" id="tab-code">
+          <button type="button" class="channel-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-code" id="tab-code">
             Code <span class="tab-badge">+12 −9</span>
           </button>
-          <button class="channel-tab" role="tab" aria-selected="false" aria-controls="panel-canvas" id="tab-canvas">
+          <button type="button" class="channel-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-canvas" id="tab-canvas">
             Canvas
           </button>
         </div>
@@ -1874,13 +1874,30 @@
       const tabs = Array.from(document.querySelectorAll('.channel-tab'));
       const panels = Array.from(document.querySelectorAll('.channel-panel'));
 
-      tabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-          tabs.forEach((t) => t.setAttribute('aria-selected', 'false'));
-          panels.forEach((p) => p.classList.remove('active'));
-          tab.setAttribute('aria-selected', 'true');
-          const target = document.getElementById(tab.getAttribute('aria-controls'));
-          if (target) target.classList.add('active');
+      function activateTab(tab, moveFocus) {
+        tabs.forEach((t) => {
+          const isTarget = t === tab;
+          t.setAttribute('aria-selected', String(isTarget));
+          t.setAttribute('tabindex', isTarget ? '0' : '-1');
+        });
+        panels.forEach((p) => p.classList.remove('active'));
+        const target = document.getElementById(tab.getAttribute('aria-controls'));
+        if (target) target.classList.add('active');
+        if (moveFocus) tab.focus();
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activateTab(tab, false));
+        tab.addEventListener('keydown', (e) => {
+          let nextIndex = null;
+          if (e.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+          else if (e.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+          else if (e.key === 'Home') nextIndex = 0;
+          else if (e.key === 'End') nextIndex = tabs.length - 1;
+          if (nextIndex !== null) {
+            e.preventDefault();
+            activateTab(tabs[nextIndex], true);
+          }
         });
       });
 
